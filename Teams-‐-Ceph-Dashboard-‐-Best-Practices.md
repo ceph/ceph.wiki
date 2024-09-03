@@ -1,8 +1,6 @@
 > [!IMPORTANT]
 > This document is still WIP
 
-[[_TOC_]]
-
 # Back-end
 * **General**:
   * [PEP8](https://peps.python.org/pep-0008/)
