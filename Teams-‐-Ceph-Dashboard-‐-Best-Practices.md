@@ -1,7 +1,7 @@
 > [!IMPORTANT]
 > This document is still WIP
 
-# Back-end
+# Back-end (Python)
 * **General**:
   * [PEP8](https://peps.python.org/pep-0008/)
   * [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
@@ -21,5 +21,5 @@
 # REST API
 * [Resource names](https://restfulapi.net/resource-naming/)
 
-# Front-end
+# Front-end (Angular: Typescript, SCSS, HTML)
 * [Angular coding Style](https://angular.dev/style-guide)
