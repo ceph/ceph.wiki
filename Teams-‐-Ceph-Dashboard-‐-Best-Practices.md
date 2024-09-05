@@ -33,18 +33,25 @@
       ```
       * **Cons**: `dicts` enforce lazy/loose typing (e.g.: `http_config: Dict[str, Any]` vs. `config: HTTPService`)
         ```py
-        # ALTERNATIVES:
-        class HTTPService(typing.NamedTuple):
-            protocol: Literal['http', 'https']
-            addr: IPAddress
-            port: int
-
-        @dataclasses.dataclass
+        # ALTERNATIVES: (from best to worst):
+        @dataclasses.dataclass  # this works in Python >=3.7, although there's a dataclasses backport for 3.6
         class HTTPService:
             protocol: Literal['http', 'https']
             addr: IPAddress
             port: int
 
+        class HTTPService(typing.NamedTuple):
+            protocol: Literal['http', 'https']
+            addr: IPAddress
+            port: int
+
+        class HTTPService:
+            protocol: Literal['http', 'https']
+            addr: IPAddress
+            port: int
+            
+            def __init__(self, protocol: Literal['http', 'https'], addr: IPAddress, port: int):
+                ...
         ```
       * **Cons**: "property" access in `dicts` cannot be checked statically (e.g: note the typo in `http_service[portocol]` vs. `http_service.portocol` which would raise an error in IDEs/linters).
 
