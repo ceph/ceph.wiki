@@ -31,10 +31,10 @@
              'port': port,
       }
       ```
-      * **Cons**: `dicts` enforce lazy/loose typing (e.g.: `http_config: Dict[str, Any]` vs. `config: HTTPService`)
+      * **Cons**: `dicts` enforce lazy/loose typing (e.g.: `http_config: Dict[str, Any]` vs. `config: HTTPService`). Use structured classes instead (`dataclass`, `NamedTuple` or, less ideally, `TypedDict`):
         ```py
         # ALTERNATIVES: (from best to worst):
-        @dataclasses.dataclass  # this works in Python >=3.7, although there's a dataclasses backport for 3.6
+        @dataclasses.dataclass  # Python >= 3.7, although 3.6 dataclasses backport
         class HTTPService:
             protocol: Literal['http', 'https']
             addr: IPAddress
@@ -45,15 +45,12 @@
             addr: IPAddress
             port: int
 
-        class HTTPService:
+        class HTTPService(typing.TypedDict):  # Python >= 3.8
             protocol: Literal['http', 'https']
             addr: IPAddress
             port: int
-            
-            def __init__(self, protocol: Literal['http', 'https'], addr: IPAddress, port: int):
-                ...
         ```
-      * **Cons**: "property" access in `dicts` cannot be checked statically (e.g: note the typo in `http_service[portocol]` vs. `http_service.portocol` which would raise an error in IDEs/linters).
+      * **Cons**: "property" access in `dicts` cannot be checked statically (e.g: note the typo in `http_service['portocol']` vs. `http_service.portocol` which would raise an error in IDEs/linters), except for `TypedDicts`.
 
 
 
