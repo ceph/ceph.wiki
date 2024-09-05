@@ -19,7 +19,7 @@
                             var_three, var_four):
      ```
 1. **Data structures**:
-   1. `dict` should **ONLY** be used for storing homogeneous collections of simple types, **NEVER** for nested or config objects.
+   1. `dict` should **ONLY** be used for storing homogeneous collections of simple types, **NEVER** for nested, heterogeneous (items with different types)  or config objects.
       ```py
       # GOOD
       active_users = {'user1': True, 'user2': False, ...}
