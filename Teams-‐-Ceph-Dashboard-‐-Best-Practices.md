@@ -6,19 +6,25 @@
    1. [PEP8](https://peps.python.org/pep-0008/)
    1. [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
 1. **Indentation**:
-   1. Avoid PEP8's opening-delimiter alignment (it generates artificial whitespacing, and makes refactoring harder):
+   1. Avoid PEP8's opening-delimiter alignment (it generates artificial whitespacing, and makes refactoring harder), and use extra 4-space indentation:
        ```py
        # AVOID: Aligned with opening delimiter.
-       def long_function_name(var_one, var_two,
-                              var_three, var_four):
+       def check_cluster_connection(url: str, payload: bytes, username: str,
+                                    ssl_verify: bool = True, ssl_certificate: Optional[bytes] = None):
+           print(...)      
 
-       # BETTER: Regular 4-space indentation
-       def long_function_name(
-           var_one, var_two,
-           var_three, var_four)
+       # BETTER: Regular extra 4-space indentation
+       def check_cluster_connection(
+              url: str,
+              payload: bytes,
+              username: str,
+              ssl_verify: bool = True,
+              ssl_certificate: Optional[bytes] = None,
+       ):
+           print(...)
        ```
 1. **Data structures**:
-   1. `dict` should **ONLY** be used for storing homogeneous collections of simple types, **NEVER** for nested, heterogeneous (items with different types)  or config objects:
+   1. Dicts: should **ONLY** be used for indexing homogeneous collections of simple types (e.g.: `Dict[str, bool]`), **NEVER** for nested, heterogeneous (e.g.: `Dict[str, Any]`) or config objects (e.g.: `Dict[Literal["option1", "option2", ...], Any]`), aka _Plain Old Python Objects_ (derived from Java's [POJOs](https://en.wikipedia.org/wiki/Plain_old_Java_object)) or [Data Transfer Objects (DTOs)](https://en.wikipedia.org/wiki/Data_transfer_object):
       ```py
       # GOOD
       active_users = {'user1': True, 'user2': False, ...}
@@ -30,24 +36,26 @@
              'port': port,
       }
       ```
-      * **Cons**: `dicts` enforce lazy/loose typing (e.g.: `http_config: Dict[str, Any]` vs. `config: HTTPService`). Use structured classes instead (`dataclass`, `NamedTuple` or, less ideally, `TypedDict`):
+      * **Neutral**: unlike user-defined `class`, `dict` doesn't need initialization logic. However this has improved with newer data types like `NamedTuple` or `dataclass`, which automatically generate `__init__` and other magic methods. 
+      * **Neutral**: dicts can be easily serialized as JSON, while user-defined classes require custom serialization methods. However, this has changed with `NamedTuple` and `dataclass`, which provide helpers for serialization (e.g.: `named_tuple._asdict()` or `dataclasses.asdict()`).
+      * **Cons**: `dict`s enforce lazy/loose typing (e.g.: `http_config: Dict[str, Any]` vs. `config: HTTPService`). Use structured classes instead (`dataclass`, `NamedTuple` or, less ideally, `TypedDict`):
         ```py
         # ALTERNATIVES: (from best to worst):
         @dataclasses.dataclass  # Python >= 3.7, although 3.6 dataclasses backport
         class HTTPService:
             protocol: Literal['http', 'https']
             addr: IPAddress
-            port: int
+            port: int = 80
 
-        class HTTPService(typing.NamedTuple):
+        class HTTPService(typing.NamedTuple):  # NamedTuples are immutable
             protocol: Literal['http', 'https']
             addr: IPAddress
-            port: int
+            port: int = 80
 
         class HTTPService(typing.TypedDict):  # Python >= 3.8
             protocol: Literal['http', 'https']
             addr: IPAddress
-            port: int
+            port: NotRequired[int]  # TypedDict doesn't support default values
         ```
       * **Cons**: "property" access in `dicts` cannot be checked statically (e.g: note the typo in `http_service['portocol']` vs. `http_service.portocol` which would raise an error in IDEs/linters), except for `TypedDicts`.
 
