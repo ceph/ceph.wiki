@@ -68,6 +68,7 @@
 
 ## References
 * [Angular coding Style](https://angular.dev/style-guide)
+* [Google HTML/CSS Style Guide](https://google.github.io/styleguide/htmlcssguide.html)
 
 # Security
 1. Principle of Least Privilege
