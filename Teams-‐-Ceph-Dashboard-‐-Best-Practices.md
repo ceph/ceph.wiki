@@ -2,9 +2,6 @@
 > This document is still WIP
 
 # Back-end (Python)
-1. **General**:
-   1. [PEP8](https://peps.python.org/pep-0008/)
-   1. [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
 1. **Indentation**:
    1. Avoid PEP8's opening-delimiter alignment (it generates artificial whitespacing, and makes refactoring harder), and use extra 4-space indentation:
        ```py
@@ -24,10 +21,10 @@
            print(...)
        ```
 1. **Data structures**:
-   1. Dicts: should **ONLY** be used for indexing homogeneous collections of simple types (e.g.: `Dict[str, bool]`), **NEVER** for nested, heterogeneous (e.g.: `Dict[str, Any]`) or config objects (e.g.: `Dict[Literal["option1", "option2", ...], Any]`), aka _Plain Old Python Objects_ (derived from Java's [POJOs](https://en.wikipedia.org/wiki/Plain_old_Java_object)) or [Data Transfer Objects (DTOs)](https://en.wikipedia.org/wiki/Data_transfer_object):
+   1. Dicts: should **ONLY** be used for associative indexing of uniform types (e.g.: `Dict[str, bool]`), **NEVER** for nested, arbitrary or complex objects (e.g.: `Dict[str, Any]` or `Dict[Any, Any]`), or config/_Plain Old Python Objects_ (derived from Java's [POJOs](https://en.wikipedia.org/wiki/Plain_old_Java_object)) or [Data Transfer Objects (DTOs)](https://en.wikipedia.org/wiki/Data_transfer_object):
       ```py
       # GOOD
-      active_users = {'user1': True, 'user2': False, ...}
+      active_users: Dict[str, bool] = {'user1': True, 'user2': False, ...}
 
       # BAD
       http_service = {
@@ -59,9 +56,21 @@
         ```
       * **Cons**: "property" access in `dicts` cannot be checked statically (e.g: note the typo in `http_service['portocol']` vs. `http_service.portocol` which would raise an error in IDEs/linters), except for `TypedDicts`.
 
+## References
+* [PEP8](https://peps.python.org/pep-0008/)
+* [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
+
 
 # REST API
-* [Resource names](https://restfulapi.net/resource-naming/)
+1. [Resource names](https://restfulapi.net/resource-naming/)
 
 # Front-end (Angular: Typescript, SCSS, HTML)
+
+## References
 * [Angular coding Style](https://angular.dev/style-guide)
+
+# Security
+1. Principle of Least Privilege
+
+## References
+* [OWASP Security principles](https://owasp.org/www-project-developer-guide/draft/foundations/security_principles/)
