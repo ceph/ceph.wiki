@@ -56,6 +56,35 @@
         ```
       * **Cons**: "property" access in `dicts` cannot be checked statically (e.g: note the typo in `http_service['portocol']` vs. `http_service.portocol` which would raise an error in IDEs/linters), except for `TypedDicts`.
 
+1. **Logging**:
+   1. Don't pass the `logger` to functions/methods: logging is [cross-cutting concern](https://en.wikipedia.org/wiki/Cross-cutting_concern) that doesn't fit in OOP, so it's always better to use loggers as:
+      * module variables:
+        ```py
+        logger = logging.getLogger("my module")
+        
+        def function():
+            logger.debug("Entered 'function'...")
+        ``` 
+      * instance members:
+        ```py
+        class Class:
+            def __init__(self)
+                self.logger = logging.getLogger("Class")
+
+            def method(self):
+                self.logger.debug("Entered 'Class.method'...")
+        ``` 
+      * decorators (aspect-oriented programming):
+        ```py
+        @log
+        def function(...):
+        ```
+   1. Use [`logger.exception`](https://docs.python.org/3/library/logging.html#logging.Logger.exception) for logging exceptions:
+      ```diff
+      except Exception as e:
+      -    logger.error("Something weird happened: %r", e)
+      +    logger.exception("Something weird happened")
+      ```
 ## References
 * [PEP8](https://peps.python.org/pep-0008/)
 * [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
