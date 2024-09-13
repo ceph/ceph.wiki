@@ -23,15 +23,15 @@
 1. **Data structures**:
    1. Dicts: should **ONLY** be used for associative indexing of uniform types (e.g.: `Dict[str, bool]`), **NEVER** for nested, arbitrary or complex objects (e.g.: `Dict[str, Any]` or `Dict[Any, Any]`), or config/_Plain Old Python Objects_ (derived from Java's [POJOs](https://en.wikipedia.org/wiki/Plain_old_Java_object)) or [Data Transfer Objects (DTOs)](https://en.wikipedia.org/wiki/Data_transfer_object):
       ```py
-      # GOOD
-      active_users: Dict[str, bool] = {'user1': True, 'user2': False, ...}
-
       # BAD
       http_service = {
              'protocol': protocol,
              'addr': addr,
              'port': port,
       }
+
+      # GOOD
+      active_users: Dict[str, bool] = {'user1': True, 'user2': False, ...}
       ```
       * **Neutral**: unlike user-defined `class`, `dict` doesn't need initialization logic. However this has improved with newer data types like `NamedTuple` or `dataclass`, which automatically generate `__init__` and other magic methods. 
       * **Neutral**: dicts can be easily serialized as JSON, while user-defined classes require custom serialization methods. However, this has changed with `NamedTuple` and `dataclass`, which provide helpers for serialization (e.g.: `named_tuple._asdict()` or `dataclasses.asdict()`).
@@ -85,6 +85,60 @@
       -    logger.error("Something weird happened: %r", e)
       +    logger.exception("Something weird happened")
       ```
+
+1. **Error handling**:
+   1. "Easier to Ask for Forgiveness than Permission" ([EAFP](https://docs.python.org/3/glossary.html#term-EAFP)):
+      ```py
+      # BAD: this is equivalent to "return data["key"] if "key" in data ..."
+      return data.get("key", {}).get("subkey", {}).get("subsubkey", {})
+
+      # GOOD
+      try:
+          return data["key"]["subkey"]["subsubkey"]  # this is not a good use of dicts (see 2.i)
+      except (KeyError, TypeError):
+          return {}
+      ```
+   1. When catching and throwing new exceptions, use `from` to indicate that the latter is consequence of the former:
+      ```py
+      # BAD
+      except FileNotFoundError as e:
+          raise DashboardException("Config file not found)
+      >>> Traceback (most recent call last):
+      >>>   File "<stdin>", line 1, in <module>
+      >>> FileNotFoundError: [Errno 2] No such file or directory: 'config.ini'
+      >>> 
+      >>> During handling of the above exception, another exception occurred:
+      >>> 
+      >>> Traceback (most recent call last):
+      >>>   File "<stdin>", line 2, in <module>
+      >>> DashboardException: Config file not found
+
+      # GOOD
+      except FileNotFoundError as e:
+          raise DashboardException("Config file not found) from e
+      >>> Traceback (most recent call last):
+      >>>   File "<stdin>", line 1, in <module>
+      >>> FileNotFoundError: [Errno 2] No such file or directory: 'config.ini'
+      >>> 
+      >>> The above exception was the direct cause of the following exception:
+      >>> 
+      >>> Traceback (most recent call last):
+      >>>   File "<stdin>", line 2, in <module>
+      >>> DashboardException: Config file not found
+
+      ```
+   1. [Python >=3.11] Unless required, better add context to the exceptions instead of throwing new ones [[PEP]](https://peps.python.org/pep-0678/):
+      ```py
+      # WORSE
+      except FileNotFoundError as e:
+          raise OtherCustomError(f"File not found: {e}") from e
+
+      # BETTER
+      except FileNotFoundError as e:
+          e.add_note("Config file not found")
+          raise
+      ```
+
 ## References
 * [PEP8](https://peps.python.org/pep-0008/)
 * [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
