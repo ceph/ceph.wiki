@@ -1,6 +1,12 @@
 > [!IMPORTANT]
 > This document is still WIP
 
+> [!NOTE]
+> In the examples, **GOOD** and **BAD** indicate practices that **MUST** be followed and avoided.
+>
+> **BETTER** and **WORSE** indicate practices that **SHOULD** be followed or avoided.
+
+
 # Back-end (Python)
 1. **Indentation**:
    1. Avoid PEP8's opening-delimiter alignment (it generates artificial whitespacing, and makes refactoring harder), and use extra 4-space indentation:
@@ -89,10 +95,10 @@
 1. **Error handling**:
    1. "Easier to Ask for Forgiveness than Permission" ([EAFP](https://docs.python.org/3/glossary.html#term-EAFP)):
       ```py
-      # BAD: this is equivalent to "return data["key"] if "key" in data ..."
+      # WORSE: this is equivalent to "return data["key"] if "key" in data ..."
       return data.get("key", {}).get("subkey", {}).get("subsubkey", {})
 
-      # GOOD
+      # BETTER
       try:
           return data["key"]["subkey"]["subsubkey"]  # this is not a good use of dicts (see 2.i)
       except (KeyError, TypeError):
