@@ -2,7 +2,7 @@
 > This document is still WIP
 
 > [!NOTE]
-> In the examples, **GOOD** and **BAD** indicate practices that **MUST** be followed and avoided.
+> **GOOD** and **BAD** indicate practices that **MUST** be followed and avoided.
 >
 > **BETTER** and **WORSE** indicate practices that **SHOULD** be followed or avoided.
 
