@@ -64,11 +64,11 @@
 
 1. **Logging**:
    1. **Log Levels**:
-      * `CRITICAL`: for events that result in Dashboard module stopping (e.g.: trying to bind Dashboard server to a busy port).
-      * `ERROR`: for events that causes a client request to fail (HTTP status 4xx, 5xx). The cause of the error should be clearly explained and/or how to fix it.
+      * `CRITICAL`: for events that cause Dashboard module to stop/fail to load (e.g.: trying to bind Dashboard server to a busy port).
+      * `ERROR`: for events that cause a client request to fail (HTTP status 4xx, 5xx). The cause of the error should be clearly explained and/or how to fix it.
       * `WARNING`: for conditions that might result in an error or undesired behaviour. If operator intervention is expected, the message should clearly indicate how to fix the problematic condition.
-      * `INFO`: for events and conditions that are meaningful to a Ceph operator or in troubleshooting (e.g.: status of a component changes, a user changed their password, ...).
-      * `DEBUG`: for developer-meaningful information. That said, log traces should be added carefully (e.g.: log variable changes rather than constantly dumping the same variable value).
+      * `INFO`: for events and conditions that are meaningful to a Ceph operator or in high-level troubleshooting (e.g.: a component/service status changes, a user updates their password, ...).
+      * `DEBUG`: for developer-relevant information. That said, log traces should be added carefully (e.g.: log variable changes rather than constantly polling & dumping the same variable value).
    1. Don't pass the `logger` to functions/methods: logging is [cross-cutting concern](https://en.wikipedia.org/wiki/Cross-cutting_concern) that doesn't fit in OOP, so it's always better to use loggers as:
       * module variables:
         ```py
