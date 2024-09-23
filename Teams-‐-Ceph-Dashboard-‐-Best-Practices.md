@@ -10,6 +10,8 @@
 # Back-end (Python)
 1. **Indentation**:
    1. Avoid PEP8's opening-delimiter alignment (it generates artificial whitespacing, and makes refactoring harder), and use extra 4-space indentation:
+      <details>
+ 
        ```py
        # AVOID: Aligned with opening delimiter.
        def check_cluster_connection(url: str, payload: bytes, username: str,
@@ -26,8 +28,12 @@
        ):
            print(...)
        ```
+      </details>
+
 1. **Data structures**:
    1. Dicts: should **ONLY** be used for associative indexing of uniform types (e.g.: `Dict[str, bool]`), **NEVER** for nested, arbitrary or complex objects (e.g.: `Dict[str, Any]` or `Dict[Any, Any]`), or config/_Plain Old Python Objects_ (derived from Java's [POJOs](https://en.wikipedia.org/wiki/Plain_old_Java_object)) or [Data Transfer Objects (DTOs)](https://en.wikipedia.org/wiki/Data_transfer_object):
+      <details>
+
       ```py
       # BAD
       http_service = {
@@ -61,6 +67,7 @@
             port: NotRequired[int]  # TypedDict doesn't support default values
         ```
       * **Cons**: "property" access in `dicts` cannot be checked statically (e.g: note the typo in `http_service['portocol']` vs. `http_service.portocol` which would raise an error in IDEs/linters), except for `TypedDicts`.
+      </details>
 
 1. **Logging**:
    1. **Log Levels**:
@@ -71,6 +78,8 @@
       * `DEBUG`: for developer-relevant information. That said, log traces should be added carefully (e.g.: log variable changes rather than constantly polling & dumping the same variable value).
    1. Do NOT log sensitive information: password, hashes, tokens, keys, etc.
    1. Don't pass the `logger` to functions/methods: logging is [cross-cutting concern](https://en.wikipedia.org/wiki/Cross-cutting_concern) that doesn't fit in OOP, so it's always better to use loggers as:
+      <details>
+ 
       * module variables:
         ```py
         logger = logging.getLogger("my module")
@@ -92,15 +101,21 @@
         @log
         def function(...):
         ```
+      </details>
    1. Use [`logger.exception`](https://docs.python.org/3/library/logging.html#logging.Logger.exception) for logging exceptions:
+      <details>
+
       ```diff
       except Exception as e:
       -    logger.error("Something weird happened: %r", e)
       +    logger.exception("Something weird happened")
       ```
+      </details>
 
 1. **Error handling**:
    1. "Easier to Ask for Forgiveness than Permission" ([EAFP](https://docs.python.org/3/glossary.html#term-EAFP)):
+      <details>
+
       ```py
       # WORSE: this is equivalent to "return data["key"] if "key" in data ..."
       return data.get("key", {}).get("subkey", {}).get("subsubkey", {})
@@ -111,7 +126,11 @@
       except (KeyError, TypeError):
           return {}
       ```
+      </details>
+
    1. When catching and throwing new exceptions, use `from` to indicate that the latter is consequence of the former:
+      <details>
+
       ```py
       # BAD
       except FileNotFoundError as e:
@@ -140,7 +159,11 @@
       >>> DashboardException: Config file not found
 
       ```
+      </details>
+
    1. [Python >=3.11] Unless required, better add context to the exceptions instead of throwing new ones [[PEP]](https://peps.python.org/pep-0678/):
+      <details>
+
       ```py
       # WORSE
       except FileNotFoundError as e:
@@ -151,6 +174,7 @@
           e.add_note("Config file not found")
           raise
       ```
+      </details>
 
 ## References
 * [PEP8](https://peps.python.org/pep-0008/)
