@@ -55,8 +55,6 @@ http_service = {
 # GOOD
 active_users: Dict[str, bool] = {'user1': True, 'user2': False, ...}
 ```
-</details>
-
 * **Neutral**: unlike user-defined `class`, `dict` doesn't need initialization logic. However this has improved with newer data types like `NamedTuple` or `dataclass`, which automatically generate `__init__` and other magic methods. 
 * **Neutral**: dicts can be easily serialized as JSON, while user-defined classes require custom serialization methods. However, this has changed with `NamedTuple` and `dataclass`, which provide helpers for serialization (e.g.: `named_tuple._asdict()` or `dataclasses.asdict()`).
 * **Cons**: `dict`s enforce lazy/loose typing (e.g.: `http_config: Dict[str, Any]` vs. `config: HTTPService`). Use structured classes instead (`dataclass`, `NamedTuple` or, less ideally, `TypedDict`):
@@ -79,6 +77,99 @@ active_users: Dict[str, bool] = {'user1': True, 'user2': False, ...}
       port: NotRequired[int]  # TypedDict doesn't support default values
   ```
 * **Cons**: "property" access in `dicts` cannot be checked statically (e.g: note the typo in `http_service['portocol']` vs. `http_service.portocol` which would raise an error in IDEs/linters), except for `TypedDicts`.
+</details>
+
+### Controllers
+
+#### "Thin Controllers, Fat Services"
+Controllers should just:
+* parse, validate or transform request data (HTTP headers, cookies, query params, body data) into internal data structures,
+* invoke one or more services to process that data,
+* adapt the data returned by the service/s to the expected response format,
+* handle and report errors.
+
+<details>
+
+[Example](https://github.com/ceph/ceph/pull/59194)
+
+```py
+# FAT MODEL, THIN SERVICES
+    @Endpoint('POST')
+    @CreatePermission
+    def auth(self, url: str, cluster_alias: str, username: str,
+             password=None, hub_url=None, ssl_verify=False, ssl_certificate=None, ttl=None):
+        try:
+            hub_fsid = mgr.get('config')['fsid']
+        except KeyError:
+            hub_fsid = ''
+
+        if password:
+            payload = {
+                'username': username,
+                'password': password,
+                'ttl': ttl
+            }
+            cluster_token = self.check_cluster_connection(url, payload, username,
+                                                          ssl_verify, ssl_certificate,
+                                                          'connect')
+
+            cors_endpoints_string = self.get_cors_endpoints_string(hub_url)
+
+            self._proxy('PUT', url, 'ui-api/multi-cluster/set_cors_endpoint',
+                        payload={'url': cors_endpoints_string}, token=cluster_token,
+                        verify=ssl_verify, cert=ssl_certificate)
+
+            fsid = self._proxy('GET', url, 'api/health/get_cluster_fsid', token=cluster_token,
+                               verify=ssl_verify, cert=ssl_certificate)
+
+            managed_by_clusters_content = self._proxy('GET', url,
+                                                      'api/settings/MANAGED_BY_CLUSTERS',
+                                                      token=cluster_token,
+                                                      verify=ssl_verify, cert=ssl_certificate)
+
+            managed_by_clusters_config = managed_by_clusters_content['value']
+
+            if managed_by_clusters_config is not None:
+                managed_by_clusters_config.append({'url': hub_url, 'fsid': hub_fsid})
+
+            self._proxy('PUT', url, 'api/settings/MANAGED_BY_CLUSTERS',
+                        payload={'value': managed_by_clusters_config}, token=cluster_token,
+                        verify=ssl_verify, cert=ssl_certificate)
+
+            # add prometheus targets
+            prometheus_url = self._proxy('GET', url, 'api/multi-cluster/get_prometheus_api_url',
+                                         token=cluster_token, verify=ssl_verify,
+                                         cert=ssl_certificate)
+            logger.info('prometheus_url: %s', prometheus_url)
+            prometheus_access_info = self._proxy('GET', url,
+                                                 'ui-api/multi-cluster/get_prometheus_access_info',  # noqa E501 #pylint: disable=line-too-long
+                                                 token=cluster_token, verify=ssl_verify,
+                                                 cert=ssl_certificate)
+
+            _set_prometheus_targets(prometheus_url)
+
+            self.set_multi_cluster_config(fsid, username, url, cluster_alias,
+                                          cluster_token, prometheus_url, ssl_verify,
+                                          ssl_certificate, prometheus_access_info)
+            return True
+        return False
+```
+```py
+# THIN MODEL, FAT SERVICE
+    @Endpoint('POST')
+    @CreatePermission
+    def auth(self, url: str, cluster_alias: str, username: str,
+             password=None, hub_url=None, ssl_verify=False, ssl_certificate=None, ttl=None):
+        hub_fsid = mgr.get('config').get('fsid','')
+
+        if password:
+            multi_cluster_service.configure(url, username, password, ttl, hub_url, hub_fsid, ssl_verify, ssl_certificate)
+            return True
+        else:
+            return False
+```
+</details>
+
 
 ## Logging
 
