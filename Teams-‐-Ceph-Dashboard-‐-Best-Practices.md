@@ -170,6 +170,37 @@ Controllers should just:
 ```
 </details>
 
+## Algorithms
+
+### Don't reassign variable names
+Don't reuse/reassign variable names, especially when refactoring code.
+
+<details>
+
+```py
+# ORIGINAL CODE
+def get_url(url):
+  function_that_expects_scheme_in_url(url)
+  ...
+
+# REFACTORED CODE
+def get_url(url):
+  url = url.strip("http://")
+  new_funcion_that_expects_schemeless_url(url)
+  ...
+  function_that_expects_scheme_in_url(url)  # FAILURE
+  ...
+
+# BETTER REFACTORED CODE
+def get_url(url):
+  schemeless_url = url.strip("http://")
+  new_funcion_that_expects_schemeless_url(schemeless_url)
+  ...
+  function_that_expects_scheme_in_url(url)  # GOOD
+  ...
+
+```
+</details>
 
 ## Logging
 
