@@ -21,7 +21,7 @@ It generates artificial whitespacing, and makes refactoring harder), and use ext
  # AVOID: Aligned with opening delimiter.
  def check_cluster_connection(url: str, payload: bytes, username: str,
                               ssl_verify: bool = True, ssl_certificate: Optional[bytes] = None):
-     print(...)      
+     print(...)
 
  # BETTER: Regular extra 4-space indentation
  def check_cluster_connection(
@@ -328,6 +328,82 @@ except FileNotFoundError as e:
     e.add_note("Config file not found")
     raise
 ```
+</details>
+
+## SOLID
+
+### Single Responsibility principle
+Build cohesive abstractions; objects that do one thing. Avoid objects with multiple responsibilities.
+
+<details>
+
+* Classes:
+  ```py
+  # WORSE
+  class TokenManager:
+    def __init__(self, token):
+        self.token = token
+
+    def decode_token(self, token):
+        return decode(token)
+
+    def token_payload(self, token):
+        return payload(decode(token))
+
+    def authenticate(self, token):
+        return decode(token['user'])
+
+    def authorize(self, token):
+        return decode(token['scope'])
+
+  # BETTER
+  class TokenManager:
+    def __init__(self, token):
+        self.token = token
+
+    def decode_token(self, token):
+        return decode(token)
+
+    def token_payload(self, token):
+        return payload(decode(token))
+
+  class AuthManager:
+    @classmethod
+    def authenticate(cls, token):
+        return decode(token['user'])
+
+    @classmethod
+    def authorize(cls, token):
+        return decode(token['scope'])
+  ```
+
+* Functions:
+    ```py
+    # WORSE
+    @classmethod
+    def token(cls, request: cherrypy._ThreadLocalProxy) -> str:
+        try:
+            return request.cookie['token'].value
+        except KeyError:
+            return request.headers.get('X-Access-Token')
+
+    # BETTER
+    @staticmethod
+    def _get_token_from_cookie(request: request) -> str:
+        try:
+            return request.cookie['token'].value
+        except KeyError:
+            ''
+
+    @staticmethod
+    def _get_token_from_headers(request: request) -> str:
+        return request.headers.get('Token', '')
+
+    @classmethod
+    def token(cls, request: request) -> str:
+        token = cls._get_token_from_cookie(request)
+        return token if token else cls._get_token_from_headers(request)
+    ```
 </details>
 
 ## References
