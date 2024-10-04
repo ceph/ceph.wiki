@@ -401,8 +401,7 @@ def get_active_daemon_by_id(id: str):
 
 ### Strengths
 
-#### Necessity
-    Comments might be the only way to inform the future reader of the code of a necesity, for example when circumventing a third party library issue.
+* Necessity: Comments might be the only way to inform the future reader of the code of a necesity, for example when circumventing a third party library issue.
 
 <details>
 
@@ -414,9 +413,7 @@ return json.loads(base64.urlsafe_b64decode(encoded_segment + "===="))
 
 </details>
 
-#### Docstrings
-    Docstrings, documentation embedded in the code. A string placed with the intention of documenting a part of the logic.
-    Documentation is meant to represent explanation, not justification.
+* Docstrings: Docstrings, documentation embedded in the code. A string placed with the intention of documenting a part of the logic. Documentation is meant to represent explanation, not justification.
 
 <details>
 
