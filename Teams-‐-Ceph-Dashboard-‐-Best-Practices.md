@@ -330,9 +330,107 @@ except FileNotFoundError as e:
 ```
 </details>
 
+## Comments
+Comments represent failure or impossibility to express our ideas in the code.
+
+### Weaknesses
+* Code fails to be self-explanatory.
+
+<details>
+
+```py
+# WORSE
+# iterate over images and return the total usage
+def calculate(list):
+    for l in list:
+        value += l['usage']  # Add each image usage value to the total
+    return value
+
+# BETTER
+def sum_images_usage(images: List[image_struc])
+    return sum(image['usage'] for image in images)
+```
+</details>
+
+* Misleading, comments that do not reflect what the code does. Iterating commented code without properly modifiying the comment will lead to misdirections
+
+<details>
+
+```py
+# CODE EXAMPLE:
+# Iterate through _daemons.values() to find the daemon with the
+# matching zonegroup_id
+for daemon in RgwClient._daemons.values():
+    if daemon.zonegroup_id == default_zonegroup:
+        daemon_name = daemon.name
+    break
+```
+
+```py
+# BAD -- Code is updated but comment is not
+# Iterate through _daemons.values() to find the daemon with the
+# matching zonegroup_id
+for daemon in RgwClient._active_daemons.values():
+    if daemon.zonegroup_id == default_zonegroup:
+        daemon_name = daemon.name
+    elif daemon.zonegroup_id == custom_id:
+        daemon_name = daemon.name
+    break
+```
+```py
+# BETTER -- Code and comment are updated
+# Iterate through _active_daemons.values() to find the daemon with the
+# matching zonegroup_id or custom_id
+for daemon in RgwClient._active_daemons.values():
+    if daemon.zonegroup_id == default_zonegroup:
+        daemon_name = daemon.name
+    elif daemon.zonegroup_id == custom_id:
+        daemon_name = daemon.name
+    break
+```
+```py
+# GOOD -- Code is self-explanatory
+def get_active_daemon_by_id(id: str):
+    for daemon in RgwClient._active_daemons.values():
+        if daemon.zonegroup_id == id:
+            daemon_name = daemon.name
+        return daemon_name
+```
+### Strengths
+
+#### Necesity
+    Comments might be the only way to inform the future reader of the code of a necesity, for example when circumventing a third party library issue.
+
+<details>
+
+```py
+# We add ==== as padding to ignore the requirement to have correct padding in
+# the urlsafe_b64decode method.
+return json.loads(base64.urlsafe_b64decode(encoded_segment + "===="))
+```
+
+</details>
+
+#### Docstrings
+    Docstrings, documentation embedded in the code. A string placed with the intention of documenting a part of the logic.
+    Documentation is meant to represent explanation, not justification.
+
+<details>
+
+```py
+   def get_buckets(self, request=None):
+        """
+        Get a list of names from all existing buckets of this user.
+        :return: Returns a list of bucket names.
+        """
+        response = request({'format': 'json'})
+        return [bucket['Name'] for bucket in response[1]]
+```
+</details>
+
 ## SOLID
 
-### Single Responsibility principle
+### Single responsibility principle
 Build cohesive abstractions; objects that do one thing. Avoid objects with multiple responsibilities.
 
 <details>
