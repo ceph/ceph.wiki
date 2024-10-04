@@ -367,7 +367,7 @@ for daemon in RgwClient._daemons.values():
 ```
 
 ```py
-# BAD -- Code is updated but comment is not
+# BAD -- Code is updated but comments are not
 # Iterate through _daemons.values() to find the daemon with the
 # matching zonegroup_id
 for daemon in RgwClient._active_daemons.values():
@@ -378,7 +378,7 @@ for daemon in RgwClient._active_daemons.values():
     break
 ```
 ```py
-# BETTER -- Code and comment are updated
+# BETTER -- Code and comments are updated
 # Iterate through _active_daemons.values() to find the daemon with the
 # matching zonegroup_id or custom_id
 for daemon in RgwClient._active_daemons.values():
@@ -396,9 +396,12 @@ def get_active_daemon_by_id(id: str):
             daemon_name = daemon.name
         return daemon_name
 ```
+
+</details>
+
 ### Strengths
 
-#### Necesity
+#### Necessity
     Comments might be the only way to inform the future reader of the code of a necesity, for example when circumventing a third party library issue.
 
 <details>
