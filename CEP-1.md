@@ -2,6 +2,14 @@
 
 ## Summary
 
-## Current Status
+### Current Status
 
-## Desired Status
+### Desired Status
+
+## Proposal
+
+### Architecture
+
+### Implementation
+
+### Dependencies
