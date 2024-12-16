@@ -8,8 +8,3 @@
   </details>
 </blockquote>
 </details>
-
-<details><summary><b>[[Enhacement Proposals]]</b></summary>
-<blockquote>
-</blockquote>
-</details>
