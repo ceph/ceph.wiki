@@ -513,6 +513,102 @@ Build cohesive abstractions; objects that do one thing. Avoid objects with multi
 # REST API
 1. [Resource names](https://restfulapi.net/resource-naming/)
 
+<details>
+
+* Functions:
+    ```py
+    # BAD
+    @RESTController.Collection(method='GET', path='/getEncryption')
+    def get_encryption(self, bucket_name, daemon_name=None, owner=None):
+        return self._get_encryption(bucket_name, daemon_name, owner)
+
+    @RESTController.Collection(method='DELETE', path='/deleteEncryption')
+    def delete_encryption(self, bucket_name, daemon_name=None, owner=None):
+        return self._delete_encryption(bucket_name, daemon_name, owner)
+
+
+    # GOOD
+    @RESTController.Collection(method='GET', path='/encryption')
+    def get_encryption(self, bucket_name, daemon_name=None, owner=None):
+        return self._get_encryption(bucket_name, daemon_name, owner)
+
+    @RESTController.Collection(method='DELETE', path='/encryption')
+    def delete_encryption(self, bucket_name, daemon_name=None, owner=None):
+        return self._delete_encryption(bucket_name, daemon_name, owner)
+
+    ```
+</details>
+
+2. ### Documentation
+    Find the API's specification at:
+    - [Documentation specification](https://docs.ceph.com/en/latest/mgr/ceph_api/)
+    - OpenAPI (Swagger) `http[s]://<dashboard-address>/api-docs`
+
+    These are auto-generated thanks to `@EndpointDoc`.
+    Specify parameters and responses whenever possible
+
+    <details>
+
+   * Parameters:
+       ```py
+
+       # BAD
+       @EndpointDoc("Create smb share",
+               parameters={
+                   'share_resource': (str, 'share_resource')
+               })
+
+        # GOOD
+        @EndpointDoc(
+            "Create a new NVMeoF subsystem",
+            parameters={
+                "nqn": Param(str, "NVMeoF subsystem NQN"),
+                "enable_ha": Param(bool, "Enable high availability", True, None),
+                "max_namespaces": Param(int, "Maximum number of namespaces", True, 4096),
+                "no_group_append": Param(int, "Do not append gateway group name to the NQN",
+                                        True, False),
+                "serial_number": Param(int, "Subsystem serial number", True, None),
+                "dhchap_key": Param(int, "Subsystem DH-HMAC-CHAP key", True, None),
+                "gw_group": Param(str, "NVMeoF gateway group", True, None),
+                "traddr": Param(str, "NVMeoF gateway address", True, None)
+            }
+        )
+         ```
+    </details>
+
+    <details>
+
+    * Responses:
+       ```py
+
+        # GOOD
+        SHARE_SCHEMA = {
+            "resource_type": (str, "ceph.smb.share"),
+            "cluster_id": (str, "Unique identifier for the cluster"),
+            "share_id": (str, "Unique identifier for the share"),
+            "intent": (str, "Desired state of the resource, e.g., 'present' or 'removed'"),
+            "name": (str, "Name of the share"),
+            "readonly": (bool, "Indicates if the share is read-only"),
+            "browseable": (bool, "Indicates if the share is browseable"),
+            "cephfs": ({
+                "volume": (str, "Name of the CephFS file system"),
+                "path": (str, "Path within the CephFS file system"),
+                "provider": (str, "Provider of the CephFS share, e.g., 'samba-vfs'"),
+                "subvolumegroup": (str, "Subvolume Group in CephFS file system"),
+                "subvolume": (str, "Subvolume within the CephFS file system"),
+            }, "Configuration for the CephFS share")
+        }
+
+        @EndpointDoc("Get an smb share",
+                    parameters={
+                        'cluster_id': (str, 'Unique identifier for the cluster'),
+                        'share_id': (str, 'Unique identifier for the share')
+                    },
+                    responses={200: SHARE_SCHEMA})
+         ```
+    </details>
+
+
 ---
 
 # Front-end (Angular: Typescript, SCSS, HTML)
